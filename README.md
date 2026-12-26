@@ -66,3 +66,7 @@ angolana de proteção de dados (Lei n.º 22/11), a confirmar com um jurista.
 - A migração `20261226030000_seguranca.sql` protege a integridade dos pagamentos de dívidas. Aplicar em produção antes (ou junto) da fusão do ramo.
 - Novas páginas: `/contacto`, `/termos`, `/privacidade` (rascunhos para revisão jurídica).
 - Para o contacto de suporte, definir `NEXT_PUBLIC_SUPPORT_EMAIL` na Vercel.
+
+## Identidade visual
+
+Ficheiros do logótipo em `public/marca/` (horizontal, compacto, símbolo e monocromáticos). Cores: azul-marinho `#0b1f4d`, verde `#1aa56c`, branco. Tipografia: Manrope. Ícones da aplicação em `public/icons/` e manifesto em `src/app/manifest.ts`.
