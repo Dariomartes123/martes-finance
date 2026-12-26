@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Política de privacidade" };
 export default function Page() {
   return (
     <LegalPage title="Política de privacidade" draft sections={[
-      ["Responsável pelo tratamento", `[Nome legal, NIF, morada].\nContacto para privacidade: ${SUPPORT_EMAIL}\nTelefone: ${SUPPORT_PHONES}`],
+      ["Responsável pelo tratamento", `Dário Martes, NIF [NIF], [morada].\nContacto para privacidade: ${SUPPORT_EMAIL}\nTelefone: ${SUPPORT_PHONES}`],
       ["Lei aplicável", "Lei n.º 22/11, de 17 de Junho (Protecção de Dados Pessoais). Autoridade: Agência de Protecção de Dados (APD). [Número da notificação ou autorização junto da APD]."],
       ["Dados que tratamos", "Nome, email e palavra-passe (guardada apenas em forma cifrada de sentido único); receitas, despesas, orçamentos, dívidas, nomes de credores, poupanças e metas que introduzir; registos técnicos de acesso, como endereço IP e data."],
       ["Para quê e com que fundamento", "Prestar o serviço que pediu, proteger a conta e responder a pedidos de suporte, com base no seu consentimento e na execução destes termos. Não vendemos dados nem mostramos publicidade."],
