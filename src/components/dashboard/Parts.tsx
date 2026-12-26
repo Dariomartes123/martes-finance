@@ -37,6 +37,11 @@ export function Budget({ summary }: { summary: ReturnType<typeof budgetSummary> 
       <p className={`mb-4 text-sm font-semibold ${over ? "text-negative-700" : "text-positive-700"}`}>
         {over ? `Orçamento ultrapassado em ${formatKz(-summary.available)}` : `Disponível: ${formatKz(summary.available)}`}
       </p>
+      {summary.spent > summary.rows.reduce((t, r) => t + r.spent, 0) && (
+        <p className="-mt-2 mb-4 text-xs text-navy-700">
+          Inclui {formatKz(summary.spent - summary.rows.reduce((t, r) => t + r.spent, 0))} gastos em categorias sem orçamento.
+        </p>
+      )}
       <ul className="space-y-3">
         {summary.rows.map((row) => (
           <li key={row.category}>
@@ -71,7 +76,7 @@ export function Debts({ debts }: { debts: Debt[] }) {
   return (
     <ul className="divide-y divide-navy-100">
       {debts.map((d) => (
-        <li key={d.creditor} className="py-2 text-sm">
+        <li key={`${d.creditor}-${d.dueDate}-${d.initial}`} className="py-2 text-sm">
           <div className="flex justify-between gap-2"><span className="font-semibold">{d.creditor}</span><span className="tabular-nums">{formatKz(debtRemaining(d))}</span></div>
           <p className="text-xs text-navy-700">Pago {formatKz(d.paid)} de {formatKz(d.initial)} · vence {dateLabel(d.dueDate)}</p>
         </li>

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -31,7 +31,7 @@ beforeAll(async () => {
     grant usage on schema auth, public to anon, authenticated;
     grant execute on function auth.uid() to anon, authenticated;
   `);
-  await db.exec(readFileSync("supabase/migrations/20261226000000_inicial.sql", "utf8"));
+  for (const file of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
   await db.exec(`insert into auth.users values ('${ANA}', '{"full_name":"Ana"}'), ('${BENTO}', '{"full_name":"Bento"}')`);
   anaGoal = (await as(ANA, "insert into goals (name, target_cents, deadline) values ('Meta', 100, '2027-01-01') returning id")).rows[0].id as string;
   anaDebt = (await as(ANA, "insert into debts (creditor, initial_cents, due_date) values ('X', 100, '2027-01-01') returning id")).rows[0].id as string;
@@ -69,5 +69,31 @@ describe("isolamento entre utilizadores (RLS)", () => {
     await as(ANA, `insert into movements (kind, category, amount_cents, occurred_on, goal_id) values ('poupanca','Poupança',7,'2026-12-01','${anaGoal}')`);
     await as(ANA, `delete from goals where id = '${anaGoal}'`);
     expect((await as(ANA, "select goal_id from movements where kind = 'poupanca'")).rows).toEqual([{ goal_id: null }]);
+  });
+});
+
+describe("pagamentos de dívida (Etapa 3)", () => {
+  const count = async (sql: string) => (await as(ANA, sql)).rows.length;
+  let debt: string;
+  beforeAll(async () => {
+    debt = (await as(ANA, "insert into debts (creditor, initial_cents, due_date) values ('Loja', 1000, '2027-01-01') returning id")).rows[0].id as string;
+  });
+  it("cria o pagamento e a despesa juntos", async () => {
+    await as(ANA, `select pay_debt('${debt}', 400, '2026-12-10')`);
+    expect(await count("select 1 from movements where description = 'Pagamento a Loja' and amount_cents = 400")).toBe(1);
+  });
+  it("recusa pagar mais do que o saldo, sem deixar despesa", async () => {
+    await expect(as(ANA, `select pay_debt('${debt}', 601, '2026-12-11')`)).rejects.toThrow(/pagamento_excede_divida/);
+    expect(await count("select 1 from movements where debt_payment_id is not null")).toBe(1);
+    await expect(as(ANA, `update debts set initial_cents = 399 where id = '${debt}'`)).rejects.toThrow(/valor_inferior_ao_pago/);
+  });
+  it("outro utilizador não paga nem vê totais alheios", async () => {
+    await expect(as(BENTO, `select pay_debt('${debt}', 1, '2026-12-11')`)).rejects.toThrow(/divida_inexistente/);
+    expect((await as(BENTO, "select * from monthly_totals()")).rows).toHaveLength(0);
+    await expect(as(null, "select * from monthly_totals()")).rejects.toThrow(/permission denied/);
+  });
+  it("apagar a dívida remove pagamentos e despesas ligadas", async () => {
+    await as(ANA, `delete from debts where id = '${debt}'`);
+    expect(await count("select 1 from movements where description = 'Pagamento a Loja'")).toBe(0);
   });
 });

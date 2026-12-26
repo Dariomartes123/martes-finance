@@ -39,10 +39,13 @@ Enviar o projeto para o GitHub, importar em vercel.com e definir as três variá
 `npm test` inclui o isolamento RLS num PostgreSQL local (PGlite) que imita o `auth` do Supabase.
 Não substitui a verificação no projeto real.
 
+## Etapa 3 (receitas, despesas, orçamento, dívidas)
+Executar também `supabase/migrations/20261226010000_etapa3.sql`.
+Um pagamento de dívida cria a despesa correspondente; apagar o pagamento apaga a despesa.
+
 ## Etapas seguintes (ainda não implementadas)
 | Etapa | Conteúdo |
 |---|---|
-| 3 | Receitas, despesas, orçamento, dívidas |
 | 4 | Poupanças, metas, relatórios |
 | 5 | Claude API, assistente, publicação |
 

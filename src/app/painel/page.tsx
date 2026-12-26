@@ -1,31 +1,51 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { Logo } from "@/components/marca/Logo";
-import { signOut } from "@/lib/auth/actions";
-import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
+import { CashflowChart } from "@/components/dashboard/CashflowChart";
+import { Budget, Debts, Movements, Panel, Stat } from "@/components/dashboard/Parts";
+import { requireUser } from "@/lib/auth/session";
+import { shiftMonth, today } from "@/lib/dates";
+import { budgetSummary, monthLabel, pendingDebt } from "@/lib/finance";
+import { allDebts, monthBudget, monthMovements, monthlyTotals, recentMovements } from "@/lib/finance-data";
+import { subtract, sum } from "@/lib/money";
 
 export const metadata: Metadata = { title: "O meu painel" };
-export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const supabase = await createClient();
-  if (!supabase) redirect("/entrar");
-  // Verificação repetida aqui: não depender apenas do proxy.
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/entrar");
-  const { data: profile, error } = await supabase.from("profiles").select("full_name").maybeSingle();
+  const { supabase } = await requireUser();
+  const month = today().slice(0, 7);
+  const [profile, totals, budget, movements, debts, recent] = await Promise.all([
+    supabase.from("profiles").select("full_name").maybeSingle(),
+    monthlyTotals(), monthBudget(month), monthMovements(month), allDebts(), recentMovements(8),
+  ]);
+  const total = (kind: string, m?: string) =>
+    sum(totals.filter((t) => t.kind === kind && (!m || t.month === m)).map((t) => t.total));
+  const series = [-5, -4, -3, -2, -1, 0].map((n) => shiftMonth(month, n))
+    .map((m) => ({ month: m, income: total("receita", m), expenses: total("despesa", m) }));
+  const balance = subtract(subtract(total("receita"), total("despesa")), total("poupanca"));
+  const open = debts.filter((d) => d.paid < d.initial);
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-      <div className="flex items-center justify-between gap-3">
-        <Logo />
-        <form action={signOut}><button className="rounded-lg border border-navy-100 px-3 py-2 text-sm font-semibold">Sair</button></form>
+    <>
+      <h1 className="font-display text-2xl font-extrabold">Olá{profile.data?.full_name ? `, ${profile.data.full_name}` : ""}</h1>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Stat label="Saldo atual" value={balance} hint="Receitas − despesas − poupança" tone={balance > 0 ? "positive" : "neutral"} />
+        <Stat label="Receitas do mês" value={total("receita", month)} hint={monthLabel(month)} tone="positive" />
+        <Stat label="Despesas do mês" value={total("despesa", month)} hint={monthLabel(month)} />
+        <Stat label="Dívidas pendentes" value={pendingDebt(debts)} hint="Total por pagar" />
+        <Stat label="Total poupado" value={total("poupanca")} hint="Depósitos chegam na Etapa 4" />
       </div>
-      <h1 className="font-display text-2xl font-extrabold">Olá{profile?.full_name ? `, ${profile.full_name}` : ""}</h1>
-      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-negative-700">Não foi possível ler o seu perfil.</p>}
-      <p className="rounded-2xl border border-navy-100 p-4 text-navy-700">
-        A sua conta está ativa. Ainda não há dados: o registo de receitas, despesas, orçamento e dívidas chega na Etapa 3.
-      </p>
-    </main>
+      <Panel title="Receitas e despesas"><CashflowChart data={series} /></Panel>
+      <Panel title="Orçamento do mês">
+        {budget.length ? <Budget summary={budgetSummary(budget, movements, month)} />
+          : <Link href="/painel/orcamento" className="underline">Definir o orçamento deste mês</Link>}
+      </Panel>
+      <Panel title="Dívidas">
+        {open.length ? <Debts debts={open} /> : <p className="text-sm text-navy-700">Sem dívidas pendentes.</p>}
+      </Panel>
+      <Panel title="Últimos movimentos">
+        {recent.length ? <Movements movements={recent} />
+          : <p className="text-sm text-navy-700">Ainda não há movimentos. Comece por <Link href="/painel/receitas" className="underline">registar uma receita</Link>.</p>}
+      </Panel>
+    </>
   );
 }
