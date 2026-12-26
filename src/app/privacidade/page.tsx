@@ -13,8 +13,8 @@ export default function Page() {
       ["Para quê e com que fundamento", "Prestar o serviço que pediu, proteger a conta e responder a pedidos de suporte, com base no seu consentimento e na execução destes termos. Não vendemos dados nem mostramos publicidade."],
       ["Quem trata dados por nossa conta", "Supabase (autenticação e base de dados, alojada em Paris, França) e Vercel (alojamento do site, que pode tratar pedidos noutros países). [Serviço de email, quando definido]. Isto implica transferência internacional de dados."],
       ["Cookies", "Apenas os necessários para manter a sessão e recuperar a palavra-passe. Não usamos cookies de publicidade nem de análise."],
-      ["Conservação", "Enquanto a conta existir. Após um pedido de eliminação, apagamos os dados em [prazo], salvo obrigação legal; cópias de segurança expiram em [prazo]."],
-      ["Os seus direitos", "Acesso, rectificação, eliminação, oposição e limitação. Pode descarregar os movimentos em CSV nos Relatórios. Pode apresentar queixa à APD."],
+      ["Conservação", "Enquanto a conta existir. Ao eliminar a conta em Perfil, os registos são apagados da base de dados de imediato; eventuais cópias de segurança expiram em [prazo]."],
+      ["Os seus direitos", "Acesso, rectificação, eliminação, oposição e limitação. Em Perfil pode descarregar todos os dados e eliminar a conta. Pode apresentar queixa à APD."],
       ["Segurança e incidentes", "Cada conta só acede aos seus registos. Nenhum sistema é totalmente seguro; em caso de violação de dados, informaremos a APD e os titulares nos termos da lei."],
     ]} />
   );

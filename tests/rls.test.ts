@@ -26,6 +26,9 @@ beforeAll(async () => {
     create role anon; create role authenticated;
     create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create function auth.jwt() returns jsonb language sql stable
+      as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+    grant execute on function auth.jwt() to anon, authenticated;
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated;
@@ -117,5 +120,40 @@ describe("integridade dos pagamentos (auditoria)", () => {
     await expect(as(ANA, `insert into debt_payments (debt_id, amount_cents, paid_on) values ('${debt}', 1, '2026-12-10')`)).rejects.toThrow(/permission denied/);
     await as(ANA, "delete from debt_payments");
     expect((await as(ANA, "select 1 from movements where debt_payment_id is not null")).rows).toHaveLength(0);
+  });
+});
+
+describe("eliminação da conta", () => {
+  const CARLA = "33333333-3333-3333-3333-333333333333";
+  const claims = (age: number) => JSON.stringify({ amr: [{ method: "password", timestamp: Math.floor(Date.now() / 1000) - age }] });
+  const count = async (table: string, id: string) =>
+    (await db.query(`select 1 from ${table} where ${table === "profiles" ? "id" : "user_id"} = '${id}'`)).rows.length;
+
+  beforeAll(async () => {
+    await db.exec(`insert into auth.users values ('${CARLA}', '{"full_name":"Carla"}')`);
+    const goal = (await as(CARLA, "insert into goals (name, target_cents, deadline) values ('M', 100, '2027-01-01') returning id")).rows[0].id;
+    const debt = (await as(CARLA, "insert into debts (creditor, initial_cents, due_date) values ('Y', 100, '2027-01-01') returning id")).rows[0].id;
+    await as(CARLA, `insert into movements (kind, category, amount_cents, occurred_on, goal_id) values ('poupanca','Poupança',5,'2026-12-01','${goal}')`);
+    await as(CARLA, "insert into budgets (month, category, planned_cents) values ('2026-12-01','Lazer',100)");
+    await as(CARLA, `select pay_debt('${debt}', 10, '2026-12-01')`);
+  });
+
+  it("recusa sem palavra-passe introduzida há pouco", async () => {
+    await expect(as(CARLA, "select delete_my_account()")).rejects.toThrow(/confirmacao_necessaria/);
+    await db.exec(`set request.jwt.claims = '${claims(3600)}'`);
+    await expect(as(CARLA, "select delete_my_account()")).rejects.toThrow(/confirmacao_necessaria/);
+    expect(await count("profiles", CARLA)).toBe(1);
+  });
+  it("visitantes sem sessão não a podem chamar", async () => {
+    await expect(as(null, "select delete_my_account()")).rejects.toThrow(/permission denied/);
+  });
+  it("apaga a própria conta e todos os registos, sem tocar nos dos outros", async () => {
+    const before = await Promise.all(TABLES.map((t) => count(t, ANA)));
+    await db.exec(`set request.jwt.claims = '${claims(10)}'`);
+    await as(CARLA, "select delete_my_account()");
+    await db.exec("reset request.jwt.claims");
+    for (const table of TABLES) expect(await count(table, CARLA), table).toBe(0);
+    expect((await db.query(`select 1 from auth.users where id = '${CARLA}'`)).rows).toHaveLength(0);
+    expect(await Promise.all(TABLES.map((t) => count(t, ANA)))).toEqual(before);
   });
 });
