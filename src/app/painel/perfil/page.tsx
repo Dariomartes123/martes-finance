@@ -8,7 +8,7 @@ import { myAccount } from "@/lib/plan";
 
 export const metadata: Metadata = { title: "Perfil" };
 
-const LINKS = [["/painel/relatorios", "Relatórios"], ["/contacto", "Contacto e suporte"], ["/termos", "Termos de utilização"], ["/privacidade", "Política de privacidade"]];
+const LINKS = [["/painel/plano", "Plano e pagamento"], ["/painel/relatorios", "Relatórios"], ["/contacto", "Contacto e suporte"], ["/termos", "Termos de utilização"], ["/privacidade", "Política de privacidade"]];
 
 export default async function Page() {
   const { supabase, user, plan, paidUntil, isAdmin } = await myAccount();
