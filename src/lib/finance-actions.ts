@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "./auth/session";
 import { EXPENSE_CATEGORIES } from "./finance";
-import { amount, debtSchema, id, monthSchema, movementSchema, paymentSchema } from "./finance-schemas";
+import { amount, debtSchema, depositSchema, goalSchema, id, monthSchema, movementSchema, paymentSchema } from "./finance-schemas";
 
 export type ActionState = { error?: string; success?: string; values?: Record<string, string> };
 
@@ -40,6 +40,48 @@ export async function saveMovement(_: ActionState, form: FormData): Promise<Acti
   const { error } = await supabase.from("movements").insert(row);
   if (error) return { error: FAILED, values };
   return done(`Guardado em ${date.slice(5, 7)}/${date.slice(0, 4)}.`);
+}
+
+export async function saveDeposit(_: ActionState, form: FormData): Promise<ActionState> {
+  const values = fields(form);
+  const parsed = depositSchema.safeParse(values);
+  if (!parsed.success) return { error: parsed.error.issues[0].message, values };
+  const { amount: cents, date, description, goalId } = parsed.data;
+  const { supabase } = await requireUser();
+  const row = { kind: "poupanca", category: "Poupança", amount_cents: cents, occurred_on: date, description, goal_id: goalId };
+
+  if (values.id) {
+    const rowId = id.safeParse(values.id);
+    if (!rowId.success) return { error: FAILED, values };
+    const { data, error } = await supabase.from("movements").update(row)
+      .eq("id", rowId.data).eq("kind", "poupanca").select("id");
+    if (error || !data?.length) return { error: FAILED, values };
+    revalidatePath("/painel", "layout");
+    redirect(`/painel/poupancas?mes=${date.slice(0, 7)}&ok=alterado`);
+  }
+  const { error } = await supabase.from("movements").insert(row);
+  if (error) return { error: FAILED, values };
+  return done(`Depósito guardado em ${date.slice(5, 7)}/${date.slice(0, 4)}.`);
+}
+
+export async function saveGoal(_: ActionState, form: FormData): Promise<ActionState> {
+  const values = fields(form);
+  const parsed = goalSchema.safeParse(values);
+  if (!parsed.success) return { error: parsed.error.issues[0].message, values };
+  const { supabase } = await requireUser();
+  const row = { name: parsed.data.name, target_cents: parsed.data.amount, deadline: parsed.data.date };
+
+  if (values.id) {
+    const rowId = id.safeParse(values.id);
+    if (!rowId.success) return { error: FAILED, values };
+    const { data, error } = await supabase.from("goals").update(row).eq("id", rowId.data).select("id");
+    if (error || !data?.length) return { error: FAILED, values };
+    revalidatePath("/painel", "layout");
+    redirect("/painel/metas?ok=alterado");
+  }
+  const { error } = await supabase.from("goals").insert(row);
+  if (error) return { error: FAILED, values };
+  return done("Meta criada.");
 }
 
 export async function saveDebt(_: ActionState, form: FormData): Promise<ActionState> {
@@ -103,6 +145,7 @@ export async function saveBudget(_: ActionState, form: FormData): Promise<Action
 
 const TARGETS = {
   movimento: { table: "movements", path: "/painel" },
+  meta: { table: "goals", path: "/painel/metas" },
   divida: { table: "debts", path: "/painel/dividas" },
   pagamento: { table: "debt_payments", path: "/painel/dividas" },
 } as const;
@@ -117,7 +160,7 @@ export async function removeRecord(form: FormData) {
   const { data, error } = await query.select("id");
 
   const back = String(form.get("back") ?? "");
-  const path = /^\/painel\/(receitas|despesas|dividas)(\?mes=\d{4}-\d{2})?$/.test(back) ? back : target.path;
+  const path = /^\/painel\/(receitas|despesas|poupancas|metas|dividas)(\?mes=\d{4}-\d{2})?$/.test(back) ? back : target.path;
   revalidatePath("/painel", "layout");
   redirect(`${path}${path.includes("?") ? "&" : "?"}ok=${error || !data?.length ? "falhou" : "apagado"}`);
 }

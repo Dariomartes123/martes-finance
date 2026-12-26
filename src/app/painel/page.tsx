@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CashflowChart } from "@/components/dashboard/CashflowChart";
-import { Budget, Debts, Movements, Panel, Stat } from "@/components/dashboard/Parts";
+import { Budget, Debts, Goals, Movements, Panel, Stat } from "@/components/dashboard/Parts";
 import { requireUser } from "@/lib/auth/session";
 import { shiftMonth, today } from "@/lib/dates";
 import { budgetSummary, monthLabel, pendingDebt } from "@/lib/finance";
-import { allDebts, monthBudget, monthMovements, monthlyTotals, recentMovements } from "@/lib/finance-data";
+import { allDebts, allGoals, monthBudget, monthMovements, monthlyTotals, recentMovements } from "@/lib/finance-data";
 import { subtract, sum } from "@/lib/money";
 
 export const metadata: Metadata = { title: "O meu painel" };
@@ -13,9 +13,9 @@ export const metadata: Metadata = { title: "O meu painel" };
 export default async function Page() {
   const { supabase } = await requireUser();
   const month = today().slice(0, 7);
-  const [profile, totals, budget, movements, debts, recent] = await Promise.all([
+  const [profile, totals, budget, movements, debts, recent, goals] = await Promise.all([
     supabase.from("profiles").select("full_name").maybeSingle(),
-    monthlyTotals(), monthBudget(month), monthMovements(month), allDebts(), recentMovements(8),
+    monthlyTotals(), monthBudget(month), monthMovements(month), allDebts(), recentMovements(8), allGoals(),
   ]);
   const total = (kind: string, m?: string) =>
     sum(totals.filter((t) => t.kind === kind && (!m || t.month === m)).map((t) => t.total));
@@ -32,12 +32,15 @@ export default async function Page() {
         <Stat label="Receitas do mês" value={total("receita", month)} hint={monthLabel(month)} tone="positive" />
         <Stat label="Despesas do mês" value={total("despesa", month)} hint={monthLabel(month)} />
         <Stat label="Dívidas pendentes" value={pendingDebt(debts)} hint="Total por pagar" />
-        <Stat label="Total poupado" value={total("poupanca")} hint="Depósitos chegam na Etapa 4" />
+        <Stat label="Total poupado" value={total("poupanca")} hint="Soma dos depósitos" tone="positive" />
       </div>
       <Panel title="Receitas e despesas"><CashflowChart data={series} /></Panel>
       <Panel title="Orçamento do mês">
         {budget.length ? <Budget summary={budgetSummary(budget, movements, month)} />
           : <Link href="/painel/orcamento" className="underline">Definir o orçamento deste mês</Link>}
+      </Panel>
+      <Panel title="Metas financeiras">
+        {goals.length ? <Goals goals={goals} /> : <Link href="/painel/metas" className="underline">Criar a primeira meta</Link>}
       </Panel>
       <Panel title="Dívidas">
         {open.length ? <Debts debts={open} /> : <p className="text-sm text-navy-700">Sem dívidas pendentes.</p>}

@@ -21,6 +21,17 @@ export const movementSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("receita"), category: z.enum(INCOME_CATEGORIES, "Escolha uma categoria."), amount, date, description }),
   z.object({ kind: z.literal("despesa"), category: z.enum(EXPENSE_CATEGORIES, "Escolha uma categoria."), amount, date, description }),
 ]);
+export const goalSchema = z.object({
+  name: z.string().trim().min(1, "Introduza o nome da meta.").max(80, "Nome demasiado longo."),
+  amount,
+  date,
+});
+export const depositSchema = z.object({
+  amount,
+  date,
+  description,
+  goalId: z.union([z.literal(""), id]).transform((v) => v || null),
+});
 export const debtSchema = z.object({
   creditor: z.string().trim().min(1, "Introduza o nome do credor.").max(80, "Nome demasiado longo."),
   amount,

@@ -19,7 +19,7 @@ export function Hero() {
           <Link href="/entrar" className="rounded-xl border border-white/40 px-6 py-3 text-center font-semibold">Iniciar sessão</Link>
           <Link href="/demonstracao" className="px-6 py-3 text-center font-semibold text-positive-300 underline underline-offset-4">Ver demonstração</Link>
         </div>
-        <p className="mt-6 text-sm text-navy-100">Em desenvolvimento: poupanças, metas e relatórios ainda não estão disponíveis.</p>
+        <p className="mt-6 text-sm text-navy-100">Em desenvolvimento: o assistente financeiro ainda não está disponível.</p>
       </div>
     </section>
   );

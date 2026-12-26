@@ -97,3 +97,13 @@ describe("pagamentos de dívida (Etapa 3)", () => {
     expect(await count("select 1 from movements where description = 'Pagamento a Loja'")).toBe(0);
   });
 });
+
+describe("metas (Etapa 4)", () => {
+  it("soma os depósitos só do próprio utilizador", async () => {
+    const goal = (await as(ANA, "insert into goals (name, target_cents, deadline) values ('Casa', 1000, '2027-01-01') returning id")).rows[0].id;
+    await as(ANA, `insert into movements (kind, category, amount_cents, occurred_on, goal_id) values ('poupanca','Poupança',250,'2026-12-01','${goal}'), ('poupanca','Poupança',50,'2026-12-02','${goal}')`);
+    expect((await as(ANA, "select total from goal_totals()")).rows).toEqual([{ total: 300 }]);
+    expect((await as(BENTO, "select * from goal_totals()")).rows).toHaveLength(0);
+    await expect(as(null, "select * from goal_totals()")).rejects.toThrow(/permission denied/);
+  });
+});

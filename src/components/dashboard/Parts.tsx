@@ -62,7 +62,7 @@ export function Goals({ goals }: { goals: Goal[] }) {
   return (
     <ul className="space-y-4">
       {goals.map((g) => (
-        <li key={g.name}>
+        <li key={`${g.name}-${g.deadline}-${g.target}`}>
           <div className="flex justify-between gap-2 text-sm font-semibold"><span>{g.name}</span><span>{percent(g.saved, g.target)}%</span></div>
           <Bar label={g.name} value={percent(g.saved, g.target)} />
           <p className="mt-0.5 text-xs text-navy-700">{formatKz(g.saved)} de {formatKz(g.target)} · até {dateLabel(g.deadline)}</p>

@@ -5,7 +5,7 @@ import type { ActionState } from "@/lib/finance-actions";
 
 export type Field = {
   name: string; label: string; type?: "text" | "date" | "money" | "select";
-  options?: readonly string[]; value?: string; optional?: boolean;
+  options?: readonly (string | { value: string; label: string })[]; value?: string; optional?: boolean;
 };
 
 const control = "mt-1 block w-full rounded-xl border border-navy-100 bg-white px-3 py-3 text-base font-normal";
@@ -29,9 +29,11 @@ export function ActionForm({ action, fields, hidden = {}, submit }: {
           <label key={f.name} className="block text-sm font-semibold">
             {f.label}
             {f.type === "select" ? (
-              <select key={value} name={f.name} defaultValue={value} required className={control}>
-                <option value="" disabled>Escolher…</option>
-                {f.options?.map((o) => <option key={o}>{o}</option>)}
+              <select key={value} name={f.name} defaultValue={value} required={!f.optional} className={control}>
+                <option value="" disabled={!f.optional}>{f.optional ? "Nenhuma" : "Escolher…"}</option>
+                {f.options?.map((o) => typeof o === "string"
+                  ? <option key={o}>{o}</option>
+                  : <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             ) : (
               <input

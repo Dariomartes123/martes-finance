@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/marca/Logo";
 import { signOut } from "@/lib/auth/actions";
 
-const NAV = [["/painel", "Resumo"], ["/painel/receitas", "Receitas"], ["/painel/despesas", "Despesas"], ["/painel/orcamento", "Orçamento"], ["/painel/dividas", "Dívidas"]];
+const NAV = [["/painel", "Resumo"], ["/painel/receitas", "Receitas"], ["/painel/despesas", "Despesas"], ["/painel/orcamento", "Orçamento"], ["/painel/dividas", "Dívidas"], ["/painel/poupancas", "Poupanças"], ["/painel/metas", "Metas"], ["/painel/relatorios", "Relatórios"]];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

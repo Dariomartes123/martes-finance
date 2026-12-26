@@ -43,10 +43,13 @@ Não substitui a verificação no projeto real.
 Executar também `supabase/migrations/20261226010000_etapa3.sql`.
 Um pagamento de dívida cria a despesa correspondente; apagar o pagamento apaga a despesa.
 
+## Etapa 4 (poupanças, metas, relatórios)
+Executar também `supabase/migrations/20261226020000_etapa4.sql`.
+O acumulado de cada meta é a soma dos depósitos associados. Apagar a meta mantém os depósitos.
+
 ## Etapas seguintes (ainda não implementadas)
 | Etapa | Conteúdo |
 |---|---|
-| 4 | Poupanças, metas, relatórios |
 | 5 | Claude API, assistente, publicação |
 
 ## Decisões técnicas
