@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
+import { SUPPORT_EMAIL, SUPPORT_PHONES } from "@/lib/contacto";
 
 export const metadata: Metadata = { title: "Termos de utilização" };
 
 export default function Page() {
   return (
     <LegalPage title="Termos de utilização" draft sections={[
-      ["1. Quem presta o serviço", "[Nome legal da entidade], [NIF], [morada], Angola (“MARTES FINANCE”). Contacto: [email]."],
+      ["1. Quem presta o serviço", `[Nome legal da entidade], [NIF], [morada], Angola (“MARTES FINANCE”).\nEmail: ${SUPPORT_EMAIL}\nTelefone: ${SUPPORT_PHONES}`],
       ["2. O serviço", "Ferramenta de organização financeira pessoal e educação financeira. Não é um banco, não guarda nem movimenta dinheiro, não concede crédito e não presta consultoria de investimento, fiscal ou jurídica."],
       ["3. Versão beta", "O serviço está em testes, pode mudar, ter erros ou ser interrompido. Os cálculos dependem dos dados que introduz; confirme valores importantes."],
       ["4. A sua conta", "Deve ter pelo menos [18] anos, dar informações verdadeiras, proteger a palavra-passe e avisar-nos de qualquer acesso indevido."],
