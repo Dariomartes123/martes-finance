@@ -59,3 +59,10 @@ O acumulado de cada meta é a soma dos depósitos associados. Apagar a meta mant
 ## Antes de abrir ao público
 Política de privacidade, termos, proteção contra abuso no registo (CAPTCHA) e conformidade com a lei
 angolana de proteção de dados (Lei n.º 22/11), a confirmar com um jurista.
+
+## Ambiente de testes e beta
+
+- As pré-visualizações da Vercel (qualquer ramo que não seja `main`) usam um projeto Supabase de testes separado. Ver `supabase/testes/README.md`.
+- A migração `20261226030000_seguranca.sql` protege a integridade dos pagamentos de dívidas. Aplicar em produção antes (ou junto) da fusão do ramo.
+- Novas páginas: `/contacto`, `/termos`, `/privacidade` (rascunhos para revisão jurídica).
+- Para o contacto de suporte, definir `NEXT_PUBLIC_SUPPORT_EMAIL` na Vercel.

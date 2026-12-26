@@ -97,6 +97,11 @@ export function Footer() {
         <Logo />
         <p>Plataforma de gestão financeira pessoal e educação financeira, pensada para Angola.</p>
         <p>A MARTES FINANCE não é um banco, não guarda dinheiro e não presta consultoria de investimento.</p>
+        <nav aria-label="Informações legais e apoio" className="flex flex-wrap gap-4 underline underline-offset-4">
+          <Link href="/contacto">Contacto e suporte</Link>
+          <Link href="/termos">Termos de utilização</Link>
+          <Link href="/privacidade">Política de privacidade</Link>
+        </nav>
         <p>© 2026 MARTES FINANCE</p>
       </div>
     </footer>

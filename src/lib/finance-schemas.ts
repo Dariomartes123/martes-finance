@@ -2,7 +2,8 @@ import { z } from "zod";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "./finance";
 import { parseKz } from "./money";
 
-const MAX = 1_000_000_000_000_000;
+/** 100 mil milhões de Kz. Deixa margem para somar muitos registos sem perder precisão. */
+const MAX = 10_000_000_000_000;
 
 export const amount = z.string().transform((text, ctx) => {
   const cents = parseKz(text);

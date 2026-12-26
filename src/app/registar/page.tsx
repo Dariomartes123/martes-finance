@@ -14,6 +14,9 @@ export default function Page() {
         { name: "email", label: "Email", type: "email", autoComplete: "email" },
         { name: "password", label: "Palavra-passe", type: "password", autoComplete: "new-password", hint: "Pelo menos 10 caracteres." },
       ]} />
+      <p className="text-center text-sm text-navy-700">
+        Ao criar a conta, aceita os <Link href="/termos" className="underline">Termos</Link> e confirma que leu a <Link href="/privacidade" className="underline">Política de privacidade</Link>.
+      </p>
       <Link href="/entrar" className="text-center underline underline-offset-4">Já tenho conta</Link>
     </AuthShell>
   );

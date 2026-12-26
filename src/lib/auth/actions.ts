@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
+import { RECOVERY_COOKIE } from "./routes";
 import { createClient } from "@/lib/supabase/server";
 import { resetSchema, signInSchema, signUpSchema, updatePasswordSchema } from "./schemas";
 
@@ -12,6 +14,7 @@ const NOT_CONFIGURED = "O serviço de contas ainda não está configurado.";
 const GENERIC = "Não foi possível concluir o pedido. Tente novamente dentro de alguns minutos.";
 const siteUrl = () =>
   process.env.SITE_URL ??
+  (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
 function parse<T extends z.ZodType>(schema: T, form: FormData) {
@@ -80,9 +83,14 @@ export async function updatePassword(_: FormState, form: FormData): Promise<Form
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/entrar");
 
+  const store = await cookies();
+  if (!store.has(RECOVERY_COOKIE)) return { error: "Peça uma nova ligação em «Esqueci-me da palavra-passe»." };
+
   const { error } = await supabase.auth.updateUser({ password: data.password });
   if (error) return { error: "Não foi possível alterar. Use uma palavra-passe diferente da anterior." };
-  return { success: "Palavra-passe alterada." };
+  store.delete(RECOVERY_COOKIE);
+  await supabase.auth.signOut({ scope: "others" });
+  return { success: "Palavra-passe alterada. As outras sessões foram terminadas." };
 }
 
 export async function signOut() {

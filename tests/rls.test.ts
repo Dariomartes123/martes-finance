@@ -37,12 +37,12 @@ beforeAll(async () => {
   anaDebt = (await as(ANA, "insert into debts (creditor, initial_cents, due_date) values ('X', 100, '2027-01-01') returning id")).rows[0].id as string;
   await as(ANA, "insert into movements (kind, category, amount_cents, occurred_on) values ('receita','Salário',500,'2026-12-01')");
   await as(ANA, "insert into budgets (month, category, planned_cents) values ('2026-12-01','Lazer',100)");
-  await as(ANA, `insert into debt_payments (debt_id, amount_cents, paid_on) values ('${anaDebt}', 10, '2026-12-01')`);
+  await as(ANA, `select pay_debt('${anaDebt}', 10, '2026-12-01')`);
 });
 
 describe("isolamento entre utilizadores (RLS)", () => {
   it.each(TABLES)("%s: a Ana vê a sua linha, o Bento não vê a dela", async (table) => {
-    expect((await as(ANA, `select * from ${table}`)).rows).toHaveLength(1);
+    expect((await as(ANA, `select * from ${table}`)).rows.length).toBeGreaterThan(0);
     const owner = table === "profiles" ? "id" : "user_id";
     expect((await as(BENTO, `select * from ${table} where ${owner} = '${ANA}'`)).rows).toHaveLength(0);
   });
@@ -58,7 +58,7 @@ describe("isolamento entre utilizadores (RLS)", () => {
     await expect(as(BENTO, `insert into movements (user_id, kind, category, amount_cents, occurred_on) values ('${ANA}','receita','Salário',1,'2026-12-01')`)).rejects.toThrow(/row-level security/);
   });
   it("o Bento não liga registos à meta ou dívida da Ana", async () => {
-    await expect(as(BENTO, `insert into debt_payments (debt_id, amount_cents, paid_on) values ('${anaDebt}', 1, '2026-12-01')`)).rejects.toThrow(/foreign key/);
+    await expect(as(BENTO, `insert into debt_payments (debt_id, amount_cents, paid_on) values ('${anaDebt}', 1, '2026-12-01')`)).rejects.toThrow(/permission denied/);
     await expect(as(BENTO, `insert into movements (kind, category, amount_cents, occurred_on, goal_id) values ('poupanca','Poupança',1,'2026-12-01','${anaGoal}')`)).rejects.toThrow(/foreign key/);
   });
   it("recusa valores e categorias inválidos", async () => {
@@ -84,7 +84,7 @@ describe("pagamentos de dívida (Etapa 3)", () => {
   });
   it("recusa pagar mais do que o saldo, sem deixar despesa", async () => {
     await expect(as(ANA, `select pay_debt('${debt}', 601, '2026-12-11')`)).rejects.toThrow(/pagamento_excede_divida/);
-    expect(await count("select 1 from movements where debt_payment_id is not null")).toBe(1);
+    expect(await count("select 1 from movements where description = 'Pagamento a Loja'")).toBe(1);
     await expect(as(ANA, `update debts set initial_cents = 399 where id = '${debt}'`)).rejects.toThrow(/valor_inferior_ao_pago/);
   });
   it("outro utilizador não paga nem vê totais alheios", async () => {
@@ -105,5 +105,17 @@ describe("metas (Etapa 4)", () => {
     expect((await as(ANA, "select total from goal_totals()")).rows).toEqual([{ total: 300 }]);
     expect((await as(BENTO, "select * from goal_totals()")).rows).toHaveLength(0);
     await expect(as(null, "select * from goal_totals()")).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("integridade dos pagamentos (auditoria)", () => {
+  it("a API não separa o pagamento da despesa", async () => {
+    const debt = (await as(ANA, "insert into debts (creditor, initial_cents, due_date) values ('Z', 1000, '2027-01-01') returning id")).rows[0].id;
+    await as(ANA, `select pay_debt('${debt}', 100, '2026-12-10')`);
+    expect((await as(ANA, "update movements set amount_cents = 1 where debt_payment_id is not null returning id")).rows).toHaveLength(0);
+    expect((await as(ANA, "delete from movements where debt_payment_id is not null returning id")).rows).toHaveLength(0);
+    await expect(as(ANA, `insert into debt_payments (debt_id, amount_cents, paid_on) values ('${debt}', 1, '2026-12-10')`)).rejects.toThrow(/permission denied/);
+    await as(ANA, "delete from debt_payments");
+    expect((await as(ANA, "select 1 from movements where debt_payment_id is not null")).rows).toHaveLength(0);
   });
 });

@@ -32,7 +32,7 @@ export async function saveMovement(_: ActionState, form: FormData): Promise<Acti
     const rowId = id.safeParse(values.id);
     if (!rowId.success) return { error: FAILED, values };
     const { data, error } = await supabase.from("movements").update(row)
-      .eq("id", rowId.data).is("debt_payment_id", null).select("id");
+      .eq("id", rowId.data).eq("kind", kind).is("debt_payment_id", null).select("id");
     if (error || !data?.length) return { error: FAILED, values };
     revalidatePath("/painel", "layout");
     redirect(`/painel/${kind}s?mes=${date.slice(0, 7)}&ok=alterado`);

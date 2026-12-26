@@ -11,7 +11,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-AO" data-scroll-behavior="smooth">
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {process.env.NEXT_PUBLIC_TEST_ENV && (
+          <p className="bg-amber-100 p-2 text-center text-sm font-semibold text-amber-900">Ambiente de testes: use apenas dados fictícios.</p>
+        )}
+        {children}
+      </body>
     </html>
   );
 }

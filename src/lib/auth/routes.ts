@@ -1,3 +1,4 @@
+export const RECOVERY_COOKIE = "mf_recuperacao";
 export const PRIVATE_PATHS = ["/painel", "/nova-palavra-passe"];
 export const GUEST_PATHS = ["/entrar", "/registar", "/recuperar"];
 
