@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071330">
+<title>Sem ligação · MARTES FINANCE</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #071330; color: #fff; font: 16px/1.5 system-ui, sans-serif; text-align: center; }
+  main { padding: 24px; max-width: 22rem; }
+  h1 { font-size: 1.5rem; margin: 20px 0 8px; }
+  p { color: #e6ebf5; }
+  button { margin-top: 16px; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #fff; color: #0b1f4d; font: 700 1rem system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/icon-192.png" width="88" height="88" alt="MARTES FINANCE">
+  <h1>Sem ligação à internet</h1>
+  <p>Os seus dados financeiros não são guardados no telefone para uso sem ligação. Ligue-se à internet para continuar.</p>
+  <button onclick="location.reload()">Tentar novamente</button>
+</main>
+<script>addEventListener("online", () => location.reload());</script>
+</body>
+</html>

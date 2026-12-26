@@ -10,14 +10,14 @@ export function Panel({ title, id, children }: { title: string; id?: string; chi
   );
 }
 
-export function Stat({ label, value, hint, tone = "neutral" }: { label: string; value: Cents; hint: string; tone?: "neutral" | "positive" }) {
+export function Stat({ label, value, hint, tone = "neutral", featured = false }: { label: string; value: Cents; hint: string; tone?: "neutral" | "positive"; featured?: boolean }) {
+  const soft = featured ? "text-navy-100" : "text-navy-700";
+  const color = featured ? "text-3xl text-white" : `${formatKz(value).length > 14 ? "text-sm" : "text-base"} sm:text-xl ${tone === "positive" ? "text-positive-700" : "text-navy-950"}`;
   return (
-    <div className="rounded-2xl border border-navy-100 bg-white p-4">
-      <p className="text-sm text-navy-700">{label}</p>
-      <p className={`mt-1 font-display text-xl font-extrabold tabular-nums ${tone === "positive" ? "text-positive-700" : "text-navy-950"}`}>
-        {formatKz(value)}
-      </p>
-      <p className="text-xs text-navy-700">{hint}</p>
+    <div className={`min-w-0 rounded-2xl border p-4 ${featured ? "border-navy-900 bg-navy-900 min-[360px]:col-span-2" : "border-navy-100 bg-white"}`}>
+      <p className={`text-sm ${soft}`}>{label}</p>
+      <p className={`mt-1 font-display font-extrabold tabular-nums [overflow-wrap:anywhere] ${color}`}>{formatKz(value)}</p>
+      <p className={`text-xs ${soft}`}>{hint}</p>
     </div>
   );
 }

@@ -15,7 +15,7 @@ export function CashflowChart({ data }: { data: Point[] }) {
             <CartesianGrid vertical={false} stroke="#e6ebf5" />
             <XAxis dataKey="month" tickFormatter={monthLabel} tickLine={false} axisLine={false} fontSize={12} />
             {/* Os eixos mostram milhares de kwanzas (os dados estão em cêntimos). */}
-            <YAxis width={40} tickFormatter={(v: number) => `${v / 100_000}k`} tickLine={false} axisLine={false} fontSize={12} />
+            <YAxis width={40} tickFormatter={(v: number) => (v >= 100_000_000 ? `${v / 100_000_000}M` : `${v / 100_000}k`)} tickLine={false} axisLine={false} fontSize={12} />
             <Tooltip formatter={(v) => formatKz(Number(v))} labelFormatter={(m) => monthLabel(String(m))} />
             <Legend />
             <Bar dataKey="income" name="Receitas" fill="#1aa56c" radius={[4, 4, 0, 0]} isAnimationActive={false} />

@@ -1,3 +1,4 @@
+import { InstallButton } from "@/components/pwa/InstallButton";
 import { Logo } from "@/components/marca/Logo";
 import { supabaseEnv } from "@/lib/supabase/env";
 
@@ -12,6 +13,7 @@ export function AuthShell({ title, children }: { title: string; children: React.
         </p>
       )}
       {children}
+      <InstallButton />
     </main>
   );
 }

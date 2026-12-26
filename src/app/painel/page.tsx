@@ -27,13 +27,17 @@ export default async function Page() {
   return (
     <>
       <h1 className="font-display text-2xl font-extrabold">Olá{profile.data?.full_name ? `, ${profile.data.full_name}` : ""}</h1>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Stat label="Saldo atual" value={balance} hint="Receitas − despesas − poupança" tone={balance > 0 ? "positive" : "neutral"} />
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
+        <Stat featured label="Saldo atual" value={balance} hint="Receitas − despesas − poupança" />
         <Stat label="Receitas do mês" value={total("receita", month)} hint={monthLabel(month)} tone="positive" />
         <Stat label="Despesas do mês" value={total("despesa", month)} hint={monthLabel(month)} />
         <Stat label="Dívidas pendentes" value={pendingDebt(debts)} hint="Total por pagar" />
         <Stat label="Total poupado" value={total("poupanca")} hint="Soma dos depósitos" tone="positive" />
       </div>
+      <nav aria-label="Ações rápidas" className="grid grid-cols-2 gap-2 md:hidden">
+        <Link href="/painel/receitas" className="rounded-xl bg-positive-700 px-3 py-3 text-center font-semibold text-white">+ Receita</Link>
+        <Link href="/painel/despesas" className="rounded-xl bg-navy-900 px-3 py-3 text-center font-semibold text-white">+ Despesa</Link>
+      </nav>
       <Panel title="Receitas e despesas"><CashflowChart data={series} /></Panel>
       <Panel title="Orçamento do mês">
         {budget.length ? <Budget summary={budgetSummary(budget, movements, month)} />

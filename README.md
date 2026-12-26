@@ -70,3 +70,10 @@ angolana de proteção de dados (Lei n.º 22/11), a confirmar com um jurista.
 ## Identidade visual
 
 Ficheiros do logótipo em `public/marca/` (horizontal, compacto, símbolo e monocromáticos). Cores: azul-marinho `#0b1f4d`, verde `#1aa56c`, branco. Tipografia: Manrope. Ícones da aplicação em `public/icons/` e manifesto em `src/app/manifest.ts`.
+
+## Aplicação instalável (PWA)
+
+- Manifesto: `src/app/manifest.ts` (servido em `/manifest.webmanifest`).
+- Service worker: `public/sw.js`. Guarda apenas ficheiros estáticos; páginas e dados financeiros nunca vão para a cache.
+- Sem ligação: `public/offline.html`. Ecrãs de abertura do iPhone: `public/splash/`.
+- Ao alterar `sw.js` ou `offline.html`, mudar o nome `CACHE` em `sw.js`.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BottomNav } from "@/components/painel/BottomNav";
 import { Logo } from "@/components/marca/Logo";
 import { signOut } from "@/lib/auth/actions";
 
@@ -13,12 +14,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <Logo inverted />
             <form action={signOut}><button className="rounded-lg border border-white/30 px-3 py-2 text-sm font-semibold">Sair</button></form>
           </div>
-          <nav aria-label="Painel" className="mt-2 flex flex-wrap gap-1 text-sm">
+          <nav aria-label="Painel" className="mt-2 hidden flex-wrap gap-1 text-sm md:flex">
             {NAV.map(([href, label]) => <Link key={href} href={href} className="rounded-lg px-3 py-2 hover:bg-white/10">{label}</Link>)}
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl space-y-4 px-4 py-5">{children}</main>
+      <main className="mx-auto max-w-3xl space-y-4 px-4 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-5">{children}</main>
+      <BottomNav />
     </div>
   );
 }
