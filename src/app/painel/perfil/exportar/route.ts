@@ -2,7 +2,7 @@ import { today } from "@/lib/dates";
 import { requireUser } from "@/lib/auth/session";
 
 // Cada tabela com colunas que a ordenam sem repetições, para paginar sem falhas.
-const TABLES = [["profiles", "id"], ["movements", "id"], ["budgets", "month,category"], ["debts", "id"], ["debt_payments", "id"], ["goals", "id"]];
+const TABLES = [["profiles", "id"], ["movements", "id"], ["budgets", "month,category"], ["debts", "id"], ["debt_payments", "id"], ["goals", "id"], ["subscriptions", "user_id"]];
 
 export async function GET() {
   // A RLS limita cada consulta aos registos do próprio utilizador.

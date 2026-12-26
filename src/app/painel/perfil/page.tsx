@@ -4,22 +4,24 @@ import { Panel } from "@/components/dashboard/Parts";
 import { DeleteAccount } from "@/components/painel/DeleteAccount";
 import { InstallButton } from "@/components/pwa/InstallButton";
 import { signOut } from "@/lib/auth/actions";
-import { requireUser } from "@/lib/auth/session";
+import { myAccount } from "@/lib/plan";
 
 export const metadata: Metadata = { title: "Perfil" };
 
 const LINKS = [["/painel/relatorios", "Relatórios"], ["/contacto", "Contacto e suporte"], ["/termos", "Termos de utilização"], ["/privacidade", "Política de privacidade"]];
 
 export default async function Page() {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, plan, paidUntil, isAdmin } = await myAccount();
   const profile = await supabase.from("profiles").select("full_name").maybeSingle();
   return (
     <>
       <h1 className="font-display text-2xl font-extrabold">Perfil</h1>
       <Panel title={profile.data?.full_name || "A minha conta"}>
         <p className="break-all text-sm text-navy-700">{user.email}</p>
+        <p className="mt-2 text-sm font-semibold">Plano {plan === "pago" ? `Pago, até ${paidUntil}` : "Gratuito"}</p>
       </Panel>
       <InstallButton />
+      {isAdmin && <Link href="/painel/admin" className="block rounded-2xl border border-navy-900 bg-navy-900 p-4 text-center font-semibold text-white">Administração</Link>}
       <ul className="divide-y divide-navy-100 rounded-2xl border border-navy-100 bg-white">
         {LINKS.map(([href, label]) => <li key={href}><Link href={href} className="flex justify-between p-4"><span>{label}</span><span aria-hidden="true">›</span></Link></li>)}
       </ul>

@@ -25,7 +25,7 @@ beforeAll(async () => {
   await db.exec(`
     create role anon; create role authenticated;
     create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text, created_at timestamptz default now(), email_confirmed_at timestamptz);
     create function auth.jwt() returns jsonb language sql stable
       as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
     grant execute on function auth.jwt() to anon, authenticated;
@@ -35,7 +35,7 @@ beforeAll(async () => {
     grant execute on function auth.uid() to anon, authenticated;
   `);
   for (const file of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  await db.exec(`insert into auth.users values ('${ANA}', '{"full_name":"Ana"}'), ('${BENTO}', '{"full_name":"Bento"}')`);
+  await db.exec(`insert into auth.users (id, raw_user_meta_data) values ('${ANA}', '{"full_name":"Ana"}'), ('${BENTO}', '{"full_name":"Bento"}')`);
   anaGoal = (await as(ANA, "insert into goals (name, target_cents, deadline) values ('Meta', 100, '2027-01-01') returning id")).rows[0].id as string;
   anaDebt = (await as(ANA, "insert into debts (creditor, initial_cents, due_date) values ('X', 100, '2027-01-01') returning id")).rows[0].id as string;
   await as(ANA, "insert into movements (kind, category, amount_cents, occurred_on) values ('receita','Salário',500,'2026-12-01')");
@@ -130,7 +130,7 @@ describe("eliminação da conta", () => {
     (await db.query(`select 1 from ${table} where ${table === "profiles" ? "id" : "user_id"} = '${id}'`)).rows.length;
 
   beforeAll(async () => {
-    await db.exec(`insert into auth.users values ('${CARLA}', '{"full_name":"Carla"}')`);
+    await db.exec(`insert into auth.users (id, raw_user_meta_data) values ('${CARLA}', '{"full_name":"Carla"}')`);
     const goal = (await as(CARLA, "insert into goals (name, target_cents, deadline) values ('M', 100, '2027-01-01') returning id")).rows[0].id;
     const debt = (await as(CARLA, "insert into debts (creditor, initial_cents, due_date) values ('Y', 100, '2027-01-01') returning id")).rows[0].id;
     await as(CARLA, `insert into movements (kind, category, amount_cents, occurred_on, goal_id) values ('poupanca','Poupança',5,'2026-12-01','${goal}')`);
@@ -155,5 +155,32 @@ describe("eliminação da conta", () => {
     for (const table of TABLES) expect(await count(table, CARLA), table).toBe(0);
     expect((await db.query(`select 1 from auth.users where id = '${CARLA}'`)).rows).toHaveLength(0);
     expect(await Promise.all(TABLES.map((t) => count(t, ANA)))).toEqual(before);
+  });
+});
+
+describe("administração e planos", () => {
+  const ADMIN = "44444444-4444-4444-4444-444444444444";
+  beforeAll(async () => {
+    await db.exec(`insert into auth.users (id, raw_user_meta_data, email) values ('${ADMIN}', '{"full_name":"Admin"}', 'admin@exemplo.com')`);
+    await db.exec(`insert into public.admins values ('${ADMIN}')`);
+  });
+
+  it("um utilizador normal não lista contas, não muda planos nem se torna administrador", async () => {
+    await expect(as(ANA, "select * from admin_list_users()")).rejects.toThrow(/sem_permissao/);
+    await expect(as(ANA, `select admin_set_plan('${ANA}', 'pago', '2030-01-01')`)).rejects.toThrow(/sem_permissao/);
+    await expect(as(ANA, `insert into admins values ('${ANA}')`)).rejects.toThrow(/permission denied/);
+    await expect(as(ANA, `insert into subscriptions (user_id, plan, paid_until) values ('${ANA}', 'pago', '2030-01-01')`)).rejects.toThrow(/permission denied/);
+    await expect(as(null, "select * from admin_list_users()")).rejects.toThrow(/permission denied/);
+  });
+  it("o administrador muda o plano; cada um só vê o seu", async () => {
+    await as(ADMIN, `select admin_set_plan('${ANA}', 'pago', '2030-01-01')`);
+    expect((await as(ANA, "select plan from subscriptions")).rows).toEqual([{ plan: "pago" }]);
+    expect((await as(BENTO, "select * from subscriptions")).rows).toHaveLength(0);
+    await expect(as(ANA, "update subscriptions set paid_until = '2099-01-01'")).rejects.toThrow(/permission denied/);
+    await expect(as(ADMIN, `select admin_set_plan('${ANA}', 'pago', null)`)).rejects.toThrow(/check constraint/);
+  });
+  it("ser administrador não dá acesso aos registos financeiros dos outros", async () => {
+    for (const table of ["movements", "budgets", "debts", "debt_payments", "goals"])
+      expect((await as(ADMIN, `select * from ${table}`)).rows, table).toHaveLength(0);
   });
 });

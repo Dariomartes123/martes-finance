@@ -77,3 +77,8 @@ Ficheiros do logótipo em `public/marca/` (horizontal, compacto, símbolo e mono
 - Service worker: `public/sw.js`. Guarda apenas ficheiros estáticos; páginas e dados financeiros nunca vão para a cache.
 - Sem ligação: `public/offline.html`. Ecrãs de abertura do iPhone: `public/splash/`.
 - Ao alterar `sw.js` ou `offline.html`, mudar o nome `CACHE` em `sw.js`.
+
+## Administração e planos
+
+- `/painel/admin`: só para contas na tabela `admins` (atribuída diretamente na base de dados). Mostra contas e planos, nunca registos financeiros.
+- Planos em `subscriptions` (gratuito ou pago, com data de validade). O pagamento é ativado manualmente; nenhuma funcionalidade está limitada por plano.
